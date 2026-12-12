@@ -1,15 +1,27 @@
-const assert = require('assert');
+/**
+ * @fileoverview VS Code integration test suite for Lofi Radio (ES Modules).
+ */
 
-// You can import and use all API from the 'vscode' module
-// as well as import your extension to test it
-const vscode = require('vscode');
-// const myExtension = require('../extension');
+import assert from 'node:assert/strict';
+import * as vscode from 'vscode';
 
-suite('Extension Test Suite', () => {
-	vscode.window.showInformationMessage('Start all tests.');
+suite('Lofi Radio Extension Test Suite', () => {
+    test('Registers all expected Lofi Radio commands', async () => {
+        const allCommands = await vscode.commands.getCommands(true);
+        const expected = [
+            'lofi-radio.togglePlay',
+            'lofi-radio.showMenu',
+            'lofi-radio.selectStation',
+            'lofi-radio.setVolume',
+            'lofi-radio.toggleMute',
+            'lofi-radio.setSleepTimer',
+        ];
 
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
-	});
+        for (const commandId of expected) {
+            assert.ok(
+                allCommands.includes(commandId),
+                `Expected command "${commandId}" to be registered`
+            );
+        }
+    });
 });

@@ -7,55 +7,222 @@
     "type": "git",
     "url": "https://github.com/SdeNaveenKumar/Lofi-Radio-VsCode.git"
   },
-  "description": "A minimalist lofi radio player right in your status bar. Stay in the flow without leaving your editor.",
-  "version": "0.0.1",
+  "license": "MIT",
+  "galleryBanner": {
+    "color": "#111116",
+    "theme": "dark"
+  },
+  "keywords": [
+    "lofi",
+    "radio",
+    "music",
+    "pomodoro",
+    "focus",
+    "ambient",
+    "study",
+    "productivity"
+  ],
+  "description": "A minimalist lofi radio player in your status bar & sidebar. Multi-station streaming, offline ambient mixer, Pomodoro focus loops, live track metadata, and zero-setup playback.",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
-    "vscode": "^1.110.0"
+    "vscode": "^1.80.0"
   },
   "categories": [
     "Other"
   ],
-  "activationEvents": ["*"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./extension.js",
   "contributes": {
     "commands": [
       {
         "command": "lofi-radio.togglePlay",
         "title": "Lofi Radio: Toggle Play/Stop"
+      },
+      {
+        "command": "lofi-radio.showMenu",
+        "title": "Lofi Radio: Open Control Menu"
+      },
+      {
+        "command": "lofi-radio.selectStation",
+        "title": "Lofi Radio: Select Station"
+      },
+      {
+        "command": "lofi-radio.toggleFavorite",
+        "title": "Lofi Radio: Toggle Favorite Station"
+      },
+      {
+        "command": "lofi-radio.setVolume",
+        "title": "Lofi Radio: Set Volume"
+      },
+      {
+        "command": "lofi-radio.volumeUp",
+        "title": "Lofi Radio: Volume Up (+10%)"
+      },
+      {
+        "command": "lofi-radio.volumeDown",
+        "title": "Lofi Radio: Volume Down (-10%)"
+      },
+      {
+        "command": "lofi-radio.toggleMute",
+        "title": "Lofi Radio: Toggle Mute"
+      },
+      {
+        "command": "lofi-radio.setSleepTimer",
+        "title": "Lofi Radio: Set Sleep Timer"
+      },
+      {
+        "command": "lofi-radio.startPomodoro",
+        "title": "Lofi Radio: Start Pomodoro Focus Loop"
+      },
+      {
+        "command": "lofi-radio.openSidebar",
+        "title": "Lofi Radio: Open Sidebar Player & Mixer"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lofi-radio",
+          "title": "Lofi Radio",
+          "icon": "media/radio-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "lofi-radio": [
+        {
+          "type": "webview",
+          "id": "lofiRadio.playerView",
+          "name": "Player & Ambient Mixer"
+        }
+      ]
+    },
     "keybindings": [
       {
         "command": "lofi-radio.togglePlay",
         "key": "ctrl+alt+l",
         "mac": "cmd+alt+l"
+      },
+      {
+        "command": "lofi-radio.selectStation",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s"
+      },
+      {
+        "command": "lofi-radio.showMenu",
+        "key": "ctrl+alt+r m",
+        "mac": "cmd+alt+r m"
+      },
+      {
+        "command": "lofi-radio.openSidebar",
+        "key": "ctrl+alt+r b",
+        "mac": "cmd+alt+r b"
+      },
+      {
+        "command": "lofi-radio.toggleFavorite",
+        "key": "ctrl+alt+r f",
+        "mac": "cmd+alt+r f"
+      },
+      {
+        "command": "lofi-radio.setVolume",
+        "key": "ctrl+alt+r v",
+        "mac": "cmd+alt+r v"
+      },
+      {
+        "command": "lofi-radio.volumeUp",
+        "key": "ctrl+alt+r up",
+        "mac": "cmd+alt+r up"
+      },
+      {
+        "command": "lofi-radio.volumeDown",
+        "key": "ctrl+alt+r down",
+        "mac": "cmd+alt+r down"
+      },
+      {
+        "command": "lofi-radio.toggleMute",
+        "key": "ctrl+alt+r 0",
+        "mac": "cmd+alt+r 0"
+      },
+      {
+        "command": "lofi-radio.startPomodoro",
+        "key": "ctrl+alt+r p",
+        "mac": "cmd+alt+r p"
+      },
+      {
+        "command": "lofi-radio.setSleepTimer",
+        "key": "ctrl+alt+r t",
+        "mac": "cmd+alt+r t"
       }
     ],
     "configuration": {
       "title": "Lofi Radio",
       "properties": {
-        "lofiRadio.backgroundColor": {
-          "type": "string",
-          "default": "#1e1e1e",
-          "description": "Background color of the player panel (hex color)"
-        },
-        "lofiRadio.textColor": {
-          "type": "string",
-          "default": "#ffffff",
-          "description": "Text color of the player panel (hex color)"
-        },
-        "lofiRadio.accentColor": {
-          "type": "string",
-          "default": "#007acc",
-          "description": "Accent color for buttons and sliders (hex color)"
-        },
         "lofiRadio.defaultVolume": {
           "type": "number",
           "default": 70,
           "minimum": 0,
           "maximum": 100,
-          "description": "Default volume level (0-100)"
+          "description": "Default playback volume level (0–100)."
+        },
+        "lofiRadio.playbackMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "cli",
+            "webview"
+          ],
+          "default": "auto",
+          "description": "Audio playback mode. 'auto' uses mpv/ffplay/cvlc when installed and falls back to zero-setup Sidebar Webview audio if none are found."
+        },
+        "lofiRadio.preferredPlayer": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "mpv",
+            "ffplay",
+            "cvlc"
+          ],
+          "default": "auto",
+          "description": "Preferred headless audio backend when using CLI mode. 'mpv' supports live volume and track metadata via IPC."
+        },
+        "lofiRadio.autoReconnect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically retry streaming up to 3 times if the connection drops unexpectedly."
+        },
+        "lofiRadio.showTrackInStatusBar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the live 'Now Playing' song title instead of the channel name in the Status Bar (requires mpv)."
+        },
+        "lofiRadio.customStations": {
+          "type": "array",
+          "default": [],
+          "description": "Add your own HTTP/HTTPS radio streams to the station picker.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name of the station."
+              },
+              "url": {
+                "type": "string",
+                "description": "Direct HTTP or HTTPS audio stream URL."
+              },
+              "description": {
+                "type": "string",
+                "description": "Optional short description shown in the station picker."
+              }
+            }
+          }
         }
       }
     }
@@ -66,7 +233,7 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.110.0",
+    "@types/vscode": "^1.80.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
     "eslint": "^9.39.3",
